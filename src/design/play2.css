@@ -1,0 +1,322 @@
+/* ——— Play: matchup screen, "Game on!" and bot records ———
+   The overlays are siblings of the board, never its ancestors. */
+.board-stage {
+  position: relative;
+  width: 100%;
+}
+.matchup {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 6px;
+  background:
+    radial-gradient(70% 55% at 50% 38%, #d9775733, transparent 70%),
+    linear-gradient(180deg, #1d1c1ad9, #141312f2);
+  backdrop-filter: blur(5px) saturate(1.1);
+  -webkit-backdrop-filter: blur(5px) saturate(1.1);
+  text-align: center;
+  animation: mu-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.matchup.career {
+  background:
+    radial-gradient(70% 55% at 50% 38%, #f2cd5c2e, transparent 70%),
+    linear-gradient(180deg, #1d1c1ad9, #141312f2);
+}
+.matchup-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid #d9775766;
+  border-radius: 999px;
+  background: #d977571a;
+  color: #f0a07f;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.matchup.career .matchup-kicker {
+  border-color: #f2cd5c66;
+  background: #f2cd5c14;
+  color: #f2cd5c;
+}
+.matchup-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 460px;
+}
+.matchup-side {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.matchup-side strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.matchup-side small {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+.matchup-side.you {
+  animation: mu-left 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.matchup-side.bot {
+  animation: mu-right 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.matchup-bot {
+  display: block;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow:
+    0 0 0 3px #d97757,
+    0 16px 40px -10px #d97757aa;
+  animation: mu-float 3s ease-in-out infinite;
+}
+.matchup-bot svg {
+  width: 100%;
+  height: 100%;
+}
+.matchup-side.you .player-avatar {
+  box-shadow:
+    0 0 0 3px #ffffff40,
+    0 16px 40px -12px #000000cc;
+}
+.matchup-vs {
+  font-family: var(--font-serif);
+  font-size: 44px;
+  font-style: italic;
+  font-weight: 600;
+  background: linear-gradient(180deg, #f2cd5c, #d97757);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 12px #d9775766);
+  animation: mu-vs 600ms 150ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.matchup-quote {
+  max-width: 400px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--text);
+}
+.matchup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.matchup-chips span {
+  padding: 6px 12px;
+  border: 1px solid #ffffff1f;
+  border-radius: 999px;
+  background: #ffffff0d;
+  font-size: 13px;
+  font-weight: 600;
+}
+.matchup-chips .revenge {
+  border-color: #f0a19166;
+  background: #f0a1911f;
+  color: var(--danger);
+}
+.matchup-chips .streak {
+  border-color: #7cc05a66;
+  background: #7cc05a1f;
+  color: #7cc05a;
+}
+.matchup-start {
+  min-width: 240px;
+  min-height: 56px;
+  margin-top: 4px;
+  border-radius: 16px;
+  font-size: 18px;
+  animation: mu-glow 2.2s ease-in-out infinite;
+}
+.matchup-pawn {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  font-size: 52px;
+  line-height: 1;
+}
+.matchup-pawn.white {
+  background: linear-gradient(180deg, #fbf8f1, #ddd6c6);
+  color: #2a2622;
+}
+.matchup-pawn.black {
+  background: linear-gradient(180deg, #3a3834, #1d1c1a);
+  color: #f6f4ee;
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+}
+
+/* "Game on!" */
+.game-on {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.game-on span {
+  padding: 14px 30px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #e0845f, #c4613f);
+  color: #fff;
+  font-family: var(--font-serif);
+  font-size: 46px;
+  font-style: italic;
+  font-weight: 600;
+  box-shadow: 0 24px 60px -16px #d97757;
+  animation: mu-gameon 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Your record on each bot card */
+.bot-record {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #ffffff14;
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+.bot-record.up {
+  background: #7cc05a26;
+  color: #7cc05a;
+}
+.bot-record.down {
+  background: #f0a19126;
+  color: var(--danger);
+}
+
+@keyframes mu-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mu-left {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+}
+@keyframes mu-right {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+@keyframes mu-vs {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-12deg);
+  }
+}
+@keyframes mu-float {
+  50% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+}
+@keyframes mu-glow {
+  50% {
+    box-shadow:
+      inset 0 1px 0 #ffffff40,
+      0 0 0 6px #d9775726,
+      0 14px 34px -8px #d97757;
+  }
+}
+@keyframes mu-gameon {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-6deg);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.08) rotate(-3deg);
+  }
+  40% {
+    transform: scale(1) rotate(-3deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1) rotate(-3deg);
+  }
+}
+
+@media (max-width: 620px) {
+  .matchup {
+    gap: 10px;
+    padding: 14px;
+  }
+  .matchup-row {
+    gap: 8px;
+  }
+  .matchup-side .player-avatar {
+    width: 58px !important;
+    height: 58px !important;
+    font-size: 26px !important;
+  }
+  .matchup-bot,
+  .matchup-pawn {
+    width: 64px;
+    height: 64px;
+    font-size: 38px;
+  }
+  .matchup-side strong {
+    font-size: 19px;
+  }
+  .matchup-vs {
+    font-size: 30px;
+  }
+  .matchup-quote {
+    font-size: 15px;
+  }
+  .matchup-chips span {
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+  .matchup-start {
+    min-width: 0;
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .game-on span {
+    font-size: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .matchup-bot,
+  .matchup-start {
+    animation: none;
+  }
+}

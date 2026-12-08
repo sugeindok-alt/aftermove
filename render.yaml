@@ -1,0 +1,21 @@
+# Render blueprint for Aftermove (free plan). See RENDER.md for the steps.
+# Render's free plan has no lasting disk, so accounts, Pro codes and backups
+# live in a free Postgres database (Neon): paste its connection string as
+# DATABASE_URL when Render asks.
+services:
+  - type: web
+    name: aftermove
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
+      - key: SITE_URL
+        sync: false

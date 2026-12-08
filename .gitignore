@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+public/engine/
+public/source/
+public/licenses/
+.DS_Store
+.calibration/
+calibration/
+server-data/
+.server/
+database-url.txt
+ngrok-domain.txt
+.env*

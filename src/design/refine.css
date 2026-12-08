@@ -1,0 +1,422 @@
+/* Refinement layer: light, depth and clearer states. Loaded last.
+   Same rule as polish.css: no transform, filter or backdrop-filter on the
+   board or anything that contains it (drag preview is position: fixed). */
+
+:root {
+  --glow: #d9775733;
+  --highlight: inset 0 1px 0 #ffffff0d;
+  --card-shadow: 0 1px 0 #ffffff08 inset, 0 8px 24px #0000002e;
+  --lift-shadow: 0 1px 0 #ffffff0d inset, 0 14px 32px #00000047;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius-card: 16px;
+}
+
+/* ——— Ambient backdrop ——— */
+.main-content {
+  background:
+    radial-gradient(900px 500px at 85% -10%, #d977570f, transparent 70%),
+    radial-gradient(700px 500px at -10% 110%, #8f9a740d, transparent 70%),
+    var(--bg);
+}
+
+/* ——— Rail ——— */
+.sidebar {
+  background: linear-gradient(180deg, #1d1c1a, #191816);
+}
+.brand img {
+  border-radius: 10px;
+  box-shadow: 0 4px 14px #d9775740;
+  transition: box-shadow 200ms var(--ease-out);
+}
+.brand:hover img {
+  box-shadow: 0 4px 20px #d9775766;
+}
+@media (min-width: 900px) {
+  .sidebar nav button.active::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+}
+.sidebar nav button.active {
+  background: linear-gradient(90deg, #d977571f, #ffffff08);
+}
+.sidebar nav button svg {
+  transition: color 160ms ease;
+}
+@media (max-width: 899px) {
+  .sidebar nav button.active {
+    background: none;
+    color: var(--accent);
+  }
+  .sidebar nav button.active::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 18px;
+    height: 3px;
+    margin-left: -9px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+}
+
+/* ——— Top bar ——— */
+.topbar {
+  background: #1f1e1ccc;
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+.topbar .icon-button,
+.topbar .secondary {
+  border-radius: 10px;
+}
+
+/* ——— Cards and panels ——— */
+.side-panel,
+.online-card,
+.home-card,
+.home-panel,
+.stats-card,
+.accuracy-card {
+  box-shadow: var(--card-shadow);
+}
+.side-panel {
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, #2a2926, var(--surface) 140px);
+}
+.panel-heading h2 {
+  font-size: 23px;
+}
+.home-card:hover {
+  box-shadow: var(--lift-shadow);
+}
+
+/* ——— Buttons ——— */
+.primary {
+  background: linear-gradient(180deg, #e0845f, #d26f4e);
+  border-color: #d97757;
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    0 6px 18px -6px #d97757aa;
+  text-shadow: 0 1px 0 #00000026;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms var(--ease-out);
+}
+.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e8916d, #d97757);
+  box-shadow:
+    inset 0 1px 0 #ffffff40,
+    0 10px 24px -8px #d97757cc;
+}
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled),
+.bot-card:active:not(:disabled),
+.time-options button:active,
+.color-options button:active,
+.online-times button:active {
+  transform: scale(0.97);
+}
+.secondary {
+  box-shadow: var(--highlight);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 120ms var(--ease-out);
+}
+.secondary:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* ——— Choice controls ——— */
+.segmented {
+  border-radius: 12px;
+  padding: 4px;
+}
+.segmented button {
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+.segmented button.active {
+  background: linear-gradient(180deg, #3a3935, #302f2b);
+  box-shadow:
+    inset 0 1px 0 #ffffff14,
+    0 2px 6px #00000059;
+}
+.segmented button.active svg {
+  color: var(--accent);
+}
+.color-options button,
+.time-options button {
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 120ms var(--ease-out);
+}
+.color-options button:hover:not(.active),
+.time-options button:hover:not(.active) {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+.color-options button.active,
+.time-options button.active,
+.online-times button.active {
+  border-color: var(--accent);
+  background: var(--accent-muted);
+  color: var(--text);
+  box-shadow: 0 0 0 3px #d977571a;
+}
+.time-options button {
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+
+/* Bot cards */
+.bot-card {
+  border-radius: 12px;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms var(--ease-out);
+}
+.bot-card:hover:not(:disabled):not(.active) {
+  background: var(--surface-hover);
+}
+.bot-card.active {
+  box-shadow:
+    0 0 0 3px #d977571f,
+    0 6px 16px -6px #d9775766;
+}
+.bot-card .bot-avatar {
+  border-radius: 12px;
+  transition: transform 200ms var(--ease-out);
+}
+.bot-card:hover .bot-avatar,
+.bot-card.active .bot-avatar {
+  transform: rotate(-4deg) scale(1.06);
+}
+
+/* ——— Board surroundings (no transforms here) ——— */
+.board-wrap {
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px #ffffff12,
+    0 0 0 6px #ffffff06,
+    0 18px 50px #00000073;
+}
+.player-row strong {
+  font-weight: 600;
+}
+.avatar {
+  box-shadow: 0 2px 8px #0000004d;
+}
+.clock {
+  min-width: 92px;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  border-radius: 10px;
+  transition:
+    background 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+.clock.running {
+  background: linear-gradient(180deg, #fbf8f1, #ece7db);
+  color: #1f1e1c;
+  box-shadow:
+    0 0 0 1px #ffffff40,
+    0 6px 18px -6px #f3efe680;
+}
+.clock.running.low,
+.clock.low.running {
+  background: linear-gradient(180deg, #f6a08c, #e0705a);
+  color: #2a0f08;
+  animation: clock-alarm 1s ease-in-out infinite;
+}
+@keyframes clock-alarm {
+  50% {
+    box-shadow:
+      0 0 0 1px #ffffff40,
+      0 0 22px #e0705a99;
+  }
+}
+.turn-dot {
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* Move list */
+.move-row button {
+  transition: background 120ms ease;
+}
+.move-row button:hover:not(.selected) {
+  background: #ffffff0a;
+}
+.move-row > span {
+  color: var(--text-faint, #7d7a71);
+}
+
+/* ——— Forms ——— */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #d9775726;
+  outline: none;
+}
+
+/* ——— Modals and menus ——— */
+.modal-backdrop {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: refine-fade 160ms ease-out both;
+}
+.modal {
+  border-radius: 20px;
+  animation: refine-pop 220ms var(--ease-out) backwards;
+}
+.theme-menu {
+  border-radius: 14px;
+  box-shadow: 0 18px 48px #00000080, 0 0 0 1px #ffffff14;
+  animation: refine-pop 160ms var(--ease-out) backwards;
+  transform-origin: top right;
+}
+@keyframes refine-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes refine-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* ——— Scrollbars ——— */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff1f transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: #ffffff1f padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ffffff33 padding-box;
+}
+::selection {
+  background: #d9775759;
+}
+
+/* ——— Online lobby ——— */
+.online-card {
+  border-radius: 18px;
+}
+.online-times button {
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 120ms var(--ease-out);
+}
+.online-times button:hover:not(:disabled):not(.active) {
+  border-color: var(--border-strong);
+}
+.big-play {
+  font-size: 17px;
+  min-height: 56px;
+  border-radius: 14px;
+}
+.online-avatar {
+  background: linear-gradient(135deg, #d97757, #a8543a);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ——— Bot intro bubble (Play setup) ——— */
+.bot-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 0 14px;
+  animation: refine-fade 220ms ease-out backwards;
+}
+.bot-intro > .bot-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.bot-bubble {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px 14px 14px 14px;
+  background: var(--surface-raised);
+  box-shadow: var(--highlight);
+}
+.bot-bubble strong {
+  font-size: 13px;
+}
+.bot-bubble strong small,
+.bot-bubble > small {
+  color: var(--text-faint, #7d7a71);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.bot-bubble p {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+/* ——— Confetti ——— */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 200;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

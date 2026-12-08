@@ -1,0 +1,494 @@
+/* Every page in the home page's language: warm gradient tiles, big serif
+   headings, wooden board frames. Loaded last.
+   Never transform/filter the board or its ancestors (drag preview is fixed). */
+
+:root {
+  --tile-bg: linear-gradient(170deg, #2b2a27, #232220);
+  --tile-border: #ffffff12;
+  --tile-shadow: inset 0 1px 0 #ffffff0d, 0 12px 30px -14px #00000099;
+  --tile-radius: 22px;
+  --gold: #f2cd5c;
+  --win: #7cc05a;
+}
+
+/* ——— Content page headers: Stats, History, Train, Profile ——— */
+.stats-heading,
+.history-heading,
+.train-top > div:first-child,
+.profile-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 34px;
+  border: 1px solid #ffffff14;
+  border-radius: 26px;
+  background:
+    radial-gradient(560px 300px at 100% 0%, #d9775733, transparent 65%),
+    radial-gradient(420px 260px at 0% 100%, #f2cd5c12, transparent 70%),
+    linear-gradient(160deg, #2b2926, #1d1c1a);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 24px 60px -30px #000000b3;
+  animation: p-rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.stats-heading::after,
+.history-heading::after,
+.train-top > div:first-child::after,
+.profile-hero::after {
+  content: "";
+  position: absolute;
+  top: -120px;
+  right: -60px;
+  width: 360px;
+  height: 360px;
+  background: repeating-conic-gradient(#ffffff 0 25%, transparent 0 50%) 0 0 / 60px 60px;
+  opacity: 0.03;
+  transform: rotate(18deg);
+  pointer-events: none;
+}
+.stats-heading > *,
+.history-heading > *,
+.profile-hero > * {
+  position: relative;
+  z-index: 1;
+}
+.stats-heading .eyebrow,
+.history-heading .eyebrow,
+.train-top .eyebrow,
+.profile-hero .eyebrow {
+  display: inline-flex;
+  margin-bottom: 12px;
+  padding: 5px 11px;
+  border: 1px solid #d9775766;
+  border-radius: 999px;
+  background: #d977571a;
+  color: #f0a07f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.stats-heading h2,
+.history-heading h2,
+.train-top h2,
+.profile-hero h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  background: linear-gradient(90deg, #f6f4ee 40%, #f0a07f 80%, #f2cd5c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stats-heading p,
+.history-heading p {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+.profile-hero > .dog-avatar {
+  flex: 0 0 auto;
+  width: 110px;
+  height: 110px;
+  filter: drop-shadow(0 14px 22px #000000a0);
+  animation: p-bob 3.2s ease-in-out infinite;
+}
+.profile-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 12px;
+  color: var(--text-secondary);
+}
+.profile-numbers strong {
+  color: var(--text);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.train-top {
+  align-items: stretch;
+  gap: 16px;
+}
+.train-top > div:first-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* ——— Tiles: every card-like surface ——— */
+.stats-card,
+.stat-totals,
+.history-table,
+.online-card,
+.train-top .daily-goals,
+.opening-report,
+.home-panel {
+  border: 1px solid var(--tile-border);
+  border-radius: var(--tile-radius);
+  background: var(--tile-bg);
+  box-shadow: var(--tile-shadow);
+}
+.stats-card {
+  padding: 20px 22px;
+  animation: p-rise 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.stats-card-title h3 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.stats-card-title > svg {
+  color: var(--accent);
+}
+
+/* Stat totals: four tiles instead of one strip */
+.stat-totals {
+  gap: 12px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.stat-totals > div,
+.stat-totals > div:last-child {
+  padding: 18px 20px;
+  border: 1px solid var(--tile-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(240px 120px at 100% 0%, #d977571a, transparent 70%),
+    var(--tile-bg);
+  box-shadow: var(--tile-shadow);
+}
+.stat-totals > div > span svg {
+  color: var(--accent);
+}
+.stat-totals strong {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* History */
+.history-table {
+  overflow: hidden;
+}
+.history-table-header {
+  background: #ffffff05;
+  color: var(--text-faint, #7d7a71);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.history-game {
+  background: transparent;
+  border-top-color: #ffffff0d;
+  transition: background 140ms ease;
+}
+.history-game:hover {
+  background: #ffffff08;
+}
+.history-piece {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #d97757, #a8543a);
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 6px 14px -6px #d97757aa;
+}
+.history-search input {
+  border-radius: 12px;
+}
+
+/* Profile: wardrobe and badges */
+.skin-grid > *,
+.badge-grid > * {
+  border-radius: 16px !important;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms ease,
+    background 180ms ease;
+}
+.skin-grid > button:hover,
+.badge-grid > *:hover {
+  transform: translateY(-3px);
+}
+
+/* ——— Board pages: Play, Puzzles, Analysis, Review, Online game ——— */
+.workspace {
+  background:
+    radial-gradient(640px 520px at 32% 50%, #d9775714, transparent 70%);
+}
+.board-wrap {
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 7px #3b2f26,
+    0 0 0 8px #ffffff1f,
+    0 0 0 9px #00000080,
+    0 34px 70px -24px #000000e6,
+    0 0 140px -30px #d9775759 !important;
+}
+.player-row {
+  padding: 6px 10px 6px 8px;
+  margin: 6px 0;
+  height: calc(var(--player-height) - 12px);
+  min-height: calc(var(--player-height) - 12px);
+  border: 1px solid #ffffff0d;
+  border-radius: 14px;
+  background: #ffffff06;
+}
+.player-row .avatar {
+  border-radius: 11px;
+  overflow: hidden;
+}
+.player-row .avatar svg {
+  width: 100%;
+  height: 100%;
+}
+.player-identity strong {
+  font-size: 14.5px;
+}
+.board-toolbar {
+  padding: 0 4px;
+}
+
+/* Side panels become tiles with a hero heading */
+.side-panel {
+  border: 1px solid var(--tile-border);
+  border-radius: 24px;
+  background:
+    radial-gradient(420px 220px at 100% 0%, #d977571f, transparent 70%),
+    linear-gradient(180deg, #2b2a27, #222120 260px);
+  box-shadow:
+    inset 0 1px 0 #ffffff0f,
+    0 24px 50px -24px #000000b3;
+}
+.panel-heading {
+  padding: 22px 22px 18px;
+  border-bottom-color: #ffffff0d;
+}
+.panel-heading h2 {
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.panel-heading p {
+  margin-top: 4px;
+}
+.setup > label,
+.side-panel .section-title > span:first-child {
+  color: #f0a07f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+/* Tabs as pills */
+.segmented {
+  padding: 4px;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  background: #0000002e;
+}
+.segmented button {
+  border-radius: 10px;
+  font-weight: 550;
+}
+.segmented button.active {
+  background: linear-gradient(180deg, #e0845f, #cf6c4b);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #ffffff40,
+    0 6px 14px -6px #d97757cc;
+}
+.segmented button.active svg {
+  color: #fff;
+}
+
+/* Choice buttons */
+.bot-card,
+.color-options button,
+.time-options button {
+  border-radius: 12px;
+  background: #ffffff06;
+}
+
+/* Puzzles */
+.puzzle-metrics strong {
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.puzzle-metrics {
+  border-bottom-color: #ffffff0d;
+}
+
+/* Analysis engine lines */
+.engine-lines > button {
+  border-radius: 10px;
+  transition: background 140ms ease;
+}
+.engine-lines > button:hover {
+  background: #ffffff0a;
+}
+.engine-section {
+  border-bottom-color: #ffffff0d;
+}
+
+/* ——— Online ——— */
+.online-card {
+  padding: 22px;
+}
+.online-card-head h2 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+}
+.online-card-head h2 svg {
+  color: var(--accent);
+}
+.quick-play {
+  background:
+    radial-gradient(460px 240px at 100% 0%, #d9775726, transparent 70%),
+    var(--tile-bg);
+}
+.online-times button {
+  border-radius: 16px;
+  padding: 16px 8px;
+}
+.online-times button strong {
+  font-size: 22px;
+}
+.pick-name {
+  max-width: 460px;
+  margin-top: 56px;
+  padding: 34px 30px;
+  border-radius: 28px;
+  background:
+    radial-gradient(420px 240px at 50% 0%, #d9775733, transparent 70%),
+    linear-gradient(160deg, #2b2926, #1d1c1a);
+}
+.pick-name h2 {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.pick-name .dog-avatar {
+  width: 110px;
+  height: 110px;
+  filter: drop-shadow(0 14px 22px #000000a0);
+  animation: p-bob 3.2s ease-in-out infinite;
+}
+.pick-name input {
+  height: 52px;
+  border-radius: 14px;
+  font-size: 17px;
+  text-align: center;
+}
+.pick-name .primary {
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+/* ——— Train ——— */
+.family-grid > * {
+  border-radius: 16px !important;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms ease,
+    background 180ms ease !important;
+}
+.family-grid > *:hover {
+  transform: translateY(-3px);
+  border-color: #d9775766 !important;
+}
+.opening-report {
+  padding: 18px;
+}
+.train-tabs {
+  max-width: 520px;
+}
+
+/* ——— Motion ——— */
+@keyframes p-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes p-bob {
+  50% {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+}
+.stats-grid > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.stats-grid > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.stats-grid > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.stats-grid > :nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+
+/* ——— Phones ——— */
+@media (max-width: 820px) {
+  .stats-heading,
+  .history-heading,
+  .train-top > div:first-child,
+  .profile-hero {
+    padding: 22px 20px;
+    border-radius: 22px;
+  }
+  .stats-heading,
+  .history-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .profile-hero > .dog-avatar {
+    width: 80px;
+    height: 80px;
+  }
+  .profile-hero {
+    gap: 16px;
+  }
+  .stat-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat-totals strong {
+    font-size: 26px;
+  }
+  .board-wrap {
+    box-shadow:
+      0 0 0 4px #3b2f26,
+      0 0 0 5px #ffffff1f,
+      0 20px 40px -20px #000000e6 !important;
+  }
+  .side-panel {
+    border-radius: 20px;
+  }
+  .pick-name {
+    margin-top: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-hero > .dog-avatar,
+  .pick-name .dog-avatar {
+    animation: none;
+  }
+}

@@ -1,0 +1,14 @@
+node_modules
+dist
+.server
+server-data
+.calibration
+calibration
+public/engine
+public/source
+public/licenses
+*.tsbuildinfo
+.git
+.DS_Store
+database-url.txt
+.env*

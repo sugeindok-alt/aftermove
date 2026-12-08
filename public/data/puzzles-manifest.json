@@ -1,0 +1,45 @@
+{
+  "source": "https://database.lichess.org/lichess_db_puzzle.csv.zst",
+  "attribution": "Lichess puzzle database",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "documentation": "https://database.lichess.org/#puzzles",
+  "retrieved": "2026-11-19T09:41:16.781Z",
+  "count": 3600,
+  "scanned": 15278,
+  "selection": "First 600 valid puzzles per 400-point rating band, 400–2799, popularity >=80, plays >=100; streaming source order.",
+  "ratingBins": [
+    {
+      "min": 400,
+      "max": 799,
+      "count": 600
+    },
+    {
+      "min": 800,
+      "max": 1199,
+      "count": 600
+    },
+    {
+      "min": 1200,
+      "max": 1599,
+      "count": 600
+    },
+    {
+      "min": 1600,
+      "max": 1999,
+      "count": 600
+    },
+    {
+      "min": 2000,
+      "max": 2399,
+      "count": 600
+    },
+    {
+      "min": 2400,
+      "max": 2799,
+      "count": 600
+    }
+  ],
+  "bytes": 214060,
+  "sha256": "007fe9f2ef22b629394894ee747cf35e6411ddb24327c5ddee5bf14e8d58fd3d"
+}
