@@ -73,7 +73,11 @@ const DRAWS = ["agreed", "repetition", "stalemate", "insufficient", "50move", "t
 export function openingFromEcoUrl(url?: string) {
   if (!url) return undefined;
   const slug = url.split("/").pop() ?? "";
-  const name = slug.replace(/-\d.*$/, "").replace(/-/g, " ").trim();
+  const name = slug
+    .replace(/-\d.*$/, "")
+    .replace(/-/g, " ")
+    .replace(/\s+(with|and|the)$/i, "")
+    .trim();
   return name || undefined;
 }
 const FAMILY_END = /\b(Opening|Defense|Defence|Game|Gambit|Attack|System|Variation)\b/;

@@ -26,14 +26,14 @@ import { EnginePool } from "../engine/pool";
 import { CLASSES, type Classification } from "../review/config";
 
 const RECENT = "aftermove.scout-recent.v1";
-function recent(): string[] {
+export function recent(): string[] {
   try {
     return JSON.parse(localStorage.getItem(RECENT) || "[]");
   } catch {
     return [];
   }
 }
-function remember(name: string) {
+export function remember(name: string) {
   try {
     const list = [name, ...recent().filter((n) => n.toLowerCase() !== name.toLowerCase())].slice(0, 6);
     localStorage.setItem(RECENT, JSON.stringify(list));
@@ -118,7 +118,7 @@ function Insights({ items }: { items: Insight[] }) {
   );
 }
 
-function SearchBox({
+export function SearchBox({
   query,
   setQuery,
   loading,

@@ -27,6 +27,7 @@ import {
   Globe,
   Crown,
   Users,
+  Search,
 } from "lucide-react";
 import { refreshPlan, usePlan } from "./plan/plan";
 import { OnlineInvites } from "./components/OnlineInvites";
@@ -44,6 +45,7 @@ const TrainPage = lazy(() => import("./pages/TrainPage").then((m) => ({ default:
 const ProfilePage = lazy(() => import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 const StatsPage = lazy(() => import("./pages/StatsPage").then((m) => ({ default: m.StatsPage })));
 const PlansPage = lazy(() => import("./pages/PlansPage").then((m) => ({ default: m.PlansPage })));
+const PlayerGames = lazy(() => import("./components/PlayerGames").then((m) => ({ default: m.PlayerGames })));
 const ScoutPage = lazy(() => import("./pages/ScoutPage").then((m) => ({ default: m.ScoutPage })));
 const HistoryPage = lazy(() => import("./pages/HistoryPage").then((m) => ({ default: m.HistoryPage })));
 const pageLoading = (
@@ -129,6 +131,7 @@ export default function App() {
     [practice, setPractice] = useState<PracticeRequest>(),
     [revision, setRevision] = useState(0),
     [modal, setModal] = useState(false),
+    [playerPicker, setPlayerPicker] = useState(false),
     [text, setText] = useState(""),
     [error, setError] = useState(""),
     [about, setAbout] = useState(false),
@@ -250,6 +253,17 @@ export default function App() {
               <Crown size={15} />
               <span>{plan.plan === "pro" ? "Pro" : "Upgrade"}</span>
             </button>
+            {page === "review" && (
+              <button
+                className="secondary import-top"
+                aria-label="Search player"
+                title="Find a chess.com player and review one of their games"
+                onClick={() => setPlayerPicker(true)}
+              >
+                <Search size={16} />
+                <span>Search player</span>
+              </button>
+            )}
             <button
               className="secondary import-top"
               aria-label="Import game"
@@ -452,6 +466,7 @@ export default function App() {
               setPractice({ theme: motif, id: Date.now(), gameId: id });
               setPage("puzzles");
             }}
+            onSearchPlayer={() => setPlayerPicker(true)}
             onReviewMoves={(d) => {
               // Moves played on the analysis board: review them right away.
               setData(d);
@@ -515,6 +530,17 @@ export default function App() {
         )}
         </Suspense>
       </main>
+      {playerPicker && (
+        <Suspense fallback={null}>
+          <PlayerGames
+            onClose={() => setPlayerPicker(false)}
+            onOpen={(g) => {
+              setPlayerPicker(false);
+              openOnline(g);
+            }}
+          />
+        </Suspense>
+      )}
       {about && (
         <div className="modal-backdrop">
           <div

@@ -1,4 +1,51 @@
 /* Players page: scouting a chess.com player. Loaded after plans.css. */
+.pg-modal {
+  width: min(680px, calc(100vw - 24px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.pg-modal h2 {
+  margin: 0;
+}
+.pg-modal .sc-search {
+  width: 100%;
+  flex-wrap: wrap;
+}
+/* Inside the scrolling window the list sits in the flow instead of floating. */
+.pg-modal .sc-suggest {
+  position: static;
+  flex-basis: 100%;
+  margin: 4px 0 2px;
+  box-shadow: none;
+  background: var(--surface);
+}
+.pg-player {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.pg-player img {
+  border-radius: 8px;
+  object-fit: cover;
+}
+.pg-player div {
+  display: grid;
+}
+.pg-player button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.review-find {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
 .scout-page {
   max-width: 1040px;
   margin: 0 auto;

@@ -9,6 +9,7 @@ import {
   Swords,
   X,
   Crown,
+  Search,
 } from "lucide-react";
 import type { Review, ReviewedMove, Progress } from "../review/review";
 import { PHASES, phaseAccuracy, estimatedRating } from "../review/summary";
@@ -50,6 +51,8 @@ type Props = {
   /** Free plan: today's review is used up. */
   locked?: boolean;
   onPlans?: () => void;
+  /** Open the "Search player" picker to review someone's chess.com game. */
+  onSearchPlayer?: () => void;
   retryMessage: string;
   whiteName?: string;
   blackName?: string;
@@ -226,6 +229,7 @@ function ReviewPanelView({
   onPractice,
   locked,
   onPlans,
+  onSearchPlayer,
   retryMessage,
   whiteName,
   blackName,
@@ -299,6 +303,11 @@ function ReviewPanelView({
           Review this game
           <ArrowRight size={16} />
         </button>
+        {onSearchPlayer && (
+          <button className="secondary full review-find" onClick={onSearchPlayer}>
+            <Search size={16} /> Search player
+          </button>
+        )}
         <small>
           Stockfish 19 searches each position up to the chosen depth and
           finishes the whole game in about 10 seconds. Your game stays on this
@@ -343,17 +352,24 @@ function ReviewPanelView({
       )}
       {import.meta.env.DEV && <LabelDebug move={current} />}
       {ply <= 0 && !live ? (
-        <GameSummary
-          review={review}
-          names={{ w: name("w"), b: name("b") }}
-          side={side}
-          result={result}
-          onStart={onStart}
-          onLearn={onLearn}
-          onShare={onShare}
-          onJump={onJump}
-          onPractice={onPractice}
-        />
+        <>
+          <GameSummary
+            review={review}
+            names={{ w: name("w"), b: name("b") }}
+            side={side}
+            result={result}
+            onStart={onStart}
+            onLearn={onLearn}
+            onShare={onShare}
+            onJump={onJump}
+            onPractice={onPractice}
+          />
+          {onSearchPlayer && (
+            <button className="secondary full review-find" onClick={onSearchPlayer}>
+              <Search size={16} /> Search player to review another game
+            </button>
+          )}
+        </>
       ) : (
         <>
           {current && !pending ? (

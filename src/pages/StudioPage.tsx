@@ -64,6 +64,8 @@ type Props = {
   onReviewMoves?: (data: GameData) => void;
   /** Puzzles for one pattern from this game (coach report). */
   onPractice?: (motif: string, gameId: string) => void;
+  /** Find a chess.com player and pick one of their games to review. */
+  onSearchPlayer?: () => void;
 };
 const BAD_MOVES = ["Inaccuracy", "Mistake", "Miss", "Blunder"];
 /** When the game was played (PGN date headers), falling back to now. */
@@ -92,6 +94,7 @@ export function StudioPage({
   onLearn,
   onReviewMoves,
   onPractice,
+  onSearchPlayer,
 }: Props) {
   usePlan();
   const [tree, setTree] = useState(() => createTree(data)),
@@ -723,6 +726,7 @@ export function StudioPage({
             onPractice={(motif) => onPractice?.(motif, savedId.current)}
             locked={!canReview(savedId.current)}
             onPlans={() => navigate("plans")}
+            onSearchPlayer={onSearchPlayer}
             onLearn={() => onLearn?.(savedId.current)}
             onShare={(move) => {
               stopPlayback();
