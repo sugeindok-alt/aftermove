@@ -12,6 +12,8 @@ vi.mock("../engine/Engine", () => ({
   },
 }));
 vi.mock("./review", () => ({
+  REVIEW_DEPTH: 21,
+  REVIEW_BUDGET_MS: 10_000,
   reviewGame: vi.fn(
     () =>
       new Promise((r) => {

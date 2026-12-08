@@ -26,6 +26,7 @@ import {
   UserRound,
   Globe,
   Crown,
+  Users,
 } from "lucide-react";
 import { refreshPlan, usePlan } from "./plan/plan";
 import { OnlineInvites } from "./components/OnlineInvites";
@@ -43,6 +44,7 @@ const TrainPage = lazy(() => import("./pages/TrainPage").then((m) => ({ default:
 const ProfilePage = lazy(() => import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 const StatsPage = lazy(() => import("./pages/StatsPage").then((m) => ({ default: m.StatsPage })));
 const PlansPage = lazy(() => import("./pages/PlansPage").then((m) => ({ default: m.PlansPage })));
+const ScoutPage = lazy(() => import("./pages/ScoutPage").then((m) => ({ default: m.ScoutPage })));
 const HistoryPage = lazy(() => import("./pages/HistoryPage").then((m) => ({ default: m.HistoryPage })));
 const pageLoading = (
   <div className="page-loading" role="status">
@@ -85,6 +87,7 @@ const nav = [
   { id: "train", label: "Train", Icon: GraduationCap },
   { id: "analysis", label: "Analysis", Icon: ScanLine },
   { id: "review", label: "Game review", Icon: ChartNoAxesCombined },
+  { id: "players", label: "Players", Icon: Users },
   { id: "stats", label: "Stats", Icon: BarChart3 },
   { id: "history", label: "History", Icon: History },
   { id: "profile", label: "Profile", Icon: UserRound },
@@ -150,7 +153,7 @@ export default function App() {
     setPage("review");
   }
   /** Open a chess.com / Lichess game and start reviewing it right away. */
-  function openOnline(game: OnlineGame) {
+  function openOnline(game: Pick<OnlineGame, "pgn">) {
     try {
       const imported = importGame(game.pgn);
       if (!imported.moves.length) throw new Error("empty");
@@ -486,6 +489,14 @@ export default function App() {
                 setPractice({ theme, id: Date.now() });
                 setPage("puzzles");
               }}
+            /></PageBoundary>
+          </div>
+        )}
+        {seen("players") && (
+          <div className="page-slot" hidden={page !== "players"}>
+            <PageBoundary name="ScoutPage"><ScoutPage
+              user={page === "players" ? route.parts[0] : undefined}
+              onReview={openOnline}
             /></PageBoundary>
           </div>
         )}

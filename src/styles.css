@@ -17,5 +17,6 @@
 @import "./design/rewards.css";
 @import "./design/minimal.css";
 @import "./design/plans.css";
+@import "./design/scout.css";
 @tailwind components;
 @tailwind utilities;

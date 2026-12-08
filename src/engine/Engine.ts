@@ -231,13 +231,16 @@ export class Engine {
                 }, 300000),
           };
           this.command(`position fen ${fen}`);
+          // Limits combine: Stockfish stops at whichever is reached first.
+          const limits: string[] = [];
+          if (options.nodes) limits.push(`nodes ${Math.max(1, Math.round(options.nodes))}`);
+          if (options.depth) limits.push(`depth ${options.depth}`);
+          if (options.movetime) limits.push(`movetime ${Math.max(1, Math.round(options.movetime))}`);
           const limit = options.infinite
             ? "infinite"
-            : options.nodes
-              ? `nodes ${Math.max(1, Math.round(options.nodes))}${options.depth ? ` depth ${options.depth}` : ""}`
-              : options.movetime
-                ? `movetime ${options.movetime}`
-                : `depth ${options.depth || 16}`;
+            : limits.length
+              ? limits.join(" ")
+              : "depth 16";
           this.command(
             `go ${limit}${options.searchMoves?.length ? ` searchmoves ${options.searchMoves.join(" ")}` : ""}`,
           );

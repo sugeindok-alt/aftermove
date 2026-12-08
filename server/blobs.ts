@@ -71,10 +71,31 @@ export class PgBlobs implements Blobs {
   private writing: Promise<void> = Promise.resolve();
   private constructor(private pool: pg.Pool) {}
 
-  static async open(url: string, Pool: typeof pg.Pool = pg.Pool) {
-    const pool = new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 30000 });
+  static async open(url: string, Pool: typeof pg.Pool = pg.Pool): Promise<PgBlobs> {
+    try {
+      return await PgBlobs.openWith(url, Pool);
+    } catch (e) {
+      // Some home networks block Postgres's port 5432. Neon also answers over
+      // a WebSocket on port 443, which gets through.
+      if (Pool !== pg.Pool || !/neon\.tech/.test(url)) throw e;
+      console.log("[db] port 5432 blocked, using Neon over port 443");
+      const neon = await import("@neondatabase/serverless");
+      const { default: ws } = await import("ws");
+      neon.neonConfig.webSocketConstructor = ws;
+      return PgBlobs.openWith(url, neon.Pool as unknown as typeof pg.Pool);
+    }
+  }
+
+  private static async openWith(url: string, Pool: typeof pg.Pool) {
+    const pool = new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
     // A dropped idle connection must not crash the server.
     pool.on("error", (e) => console.error("[db] idle connection error:", e.message));
+    try {
+      await pool.query("select 1");
+    } catch (e) {
+      void pool.end().catch(() => {});
+      throw e;
+    }
     await pool.query(
       `create table if not exists ${TABLE} (name text primary key, data text not null, updated timestamptz not null default now())`,
     );

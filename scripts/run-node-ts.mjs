@@ -15,7 +15,7 @@ await build({
   target: "node24",
   define: { "import.meta.env.BASE_URL": '"/"' },
   // The Postgres client is CommonJS with dynamic requires: load it from node_modules.
-  external: ["pg"],
+  external: ["pg", "@neondatabase/serverless", "ws"],
   logLevel: "error",
 });
 process.argv.splice(2, 1);

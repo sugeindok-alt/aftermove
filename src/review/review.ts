@@ -58,10 +58,26 @@ export type Review = {
   opening: ReturnType<typeof openingAt>;
   /** True while a review is still streaming in move by move. */
   partial?: boolean;
+  /** Average depth Stockfish actually reached (timed reviews can stop short of `depth`). */
+  reached?: number;
 };
 export const REVIEW_VERSION = 6;
 const ALTERNATIVE_NODES = 1_500_000;
 const POSITION_NODES = 2_500_000;
+/** Stockfish 19 searches every position to this depth when time allows. */
+export const REVIEW_DEPTH = 21;
+/** A whole game review should be done within this many milliseconds. */
+export const REVIEW_BUDGET_MS = 10_000;
+/** Most of the budget goes to the positions; the rest to labels and checks. */
+const POSITION_SHARE = 0.6;
+const ALTERNATIVE_MS = 150;
+
+/** Time per position so `count` searches on `workers` engines fit the budget. */
+export function positionTime(count: number, workers: number, budget = REVIEW_BUDGET_MS) {
+  if (count <= 0) return 0;
+  const rounds = Math.ceil(count / Math.max(1, workers));
+  return Math.max(40, Math.min(3000, Math.floor((budget * POSITION_SHARE) / rounds)));
+}
 export type ReviewEngine = Pick<Engine, "analyze">;
 export type Progress = {
   done: number;
@@ -102,9 +118,11 @@ export async function reviewGame(
   onProgress: (p: Progress) => void,
   signal: AbortSignal,
   onPartial?: (review: Review) => void,
+  /** Finish the whole game in about this long (0 = no time limit). */
+  budgetMs = 0,
 ): Promise<Review> {
   const game = new Chess(data.initialFen);
-  const builder = createReviewBuilder(data, depth, engine, signal);
+  const builder = createReviewBuilder(data, depth, engine, signal, budgetMs > 0);
   const positions: Analysis[] = [],
     fens = [game.fen()],
     terminals: (Score | undefined)[] = [terminal(game)];
@@ -114,17 +132,24 @@ export async function reviewGame(
     terminals.push(terminal(game));
   });
   let cached = 0;
-  const keyFor = (fen: string) => `sf19${currentFlavor()}:${depth}:2:${fen}`;
+  const keyFor = (fen: string) =>
+    `sf19${currentFlavor()}:${depth}${budgetMs ? "t" : ""}:2:${fen}`;
   // Queue every uncached position up front. An engine pool searches several at
   // once; a single engine simply works through them in order. Moves are still
   // labelled strictly in order below, as their positions come back.
   if (signal.aborted) throw new DOMException("Review cancelled", "AbortError");
   // With a pool, each worker takes one contiguous stretch of the game.
   const lanes = (engine as { size?: number }).size ?? 1;
+  const uncached = fens.filter((fen, i) => !terminals[i] && !memory.has(keyFor(fen))).length;
+  // Each search stops at the depth or its share of the time budget, whichever
+  // comes first, so a whole game takes about REVIEW_BUDGET_MS.
+  const movetime = budgetMs ? positionTime(uncached, lanes, budgetMs) : undefined;
+  let lastPartial = 0;
   const searches = fens.map((fen, i) => {
     if (terminals[i] || memory.has(keyFor(fen))) return undefined;
     const search = engine.analyze(fen, {
       depth,
+      ...(movetime ? { movetime } : {}),
       // Fixed-depth searches can explode in forced-mate positions (one took
       // 29 s); the node cap bounds every position to a couple of seconds.
       nodes: POSITION_NODES,
@@ -154,7 +179,8 @@ export async function reviewGame(
       // A node-capped search may stop a little short of the depth; a mate
       // found early, or a search well into the requested depth, is still sound.
       const mate = result.lines[0]?.score.mate !== undefined;
-      if (!result.lines.length || (!mate && result.depth < depth - 4))
+      // A timed search reaches whatever depth the budget allows.
+      if (!result.lines.length || (!movetime && !mate && result.depth < depth - 4))
         throw new Error(
           "The engine could not complete the requested review depth. Try again at a lower depth.",
         );
@@ -165,7 +191,13 @@ export async function reviewGame(
     // review can be read while the rest of the game is still being analyzed.
     if (i > 0) {
       await builder.add(i - 1, positions);
-      onPartial?.({ ...builder.snapshot(positions), partial: true });
+      // Redrawing the whole review after every move costs more than the
+      // engine work; a few updates a second read just as live.
+      const now = performance.now();
+      if (onPartial && (!budgetMs || now - lastPartial > 400)) {
+        lastPartial = now;
+        onPartial({ ...builder.snapshot(positions), partial: true });
+      }
     }
     onProgress({ done: i + 1, total: fens.length, cached });
     if (i % 8 === 0) persist();
@@ -178,7 +210,11 @@ export async function reviewGame(
     cached,
     stage: "labels",
   });
-  return builder.snapshot(positions);
+  const searched = positions.filter((p, i) => !terminals[i] && p.depth > 0);
+  const reached = searched.length
+    ? Math.round(searched.reduce((n, p) => n + p.depth, 0) / searched.length)
+    : depth;
+  return { ...builder.snapshot(positions), reached };
 }
 
 /** Shared by browser reviews and the calibration label audit. */
@@ -200,6 +236,7 @@ function createReviewBuilder(
   depth: number,
   engine: ReviewEngine,
   signal: AbortSignal,
+  timed = false,
 ) {
   const moves: ReviewedMove[] = [];
   const replay = new Chess(data.initialFen);
@@ -271,6 +308,7 @@ function createReviewBuilder(
           alternative = await engine.analyze(fens[i], {
             depth,
             nodes: ALTERNATIVE_NODES,
+            ...(timed ? { movetime: ALTERNATIVE_MS } : {}),
             multiPv: 1,
             searchMoves: alternatives,
           });

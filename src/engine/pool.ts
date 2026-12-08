@@ -70,9 +70,11 @@ export class EnginePool {
         .catch(() => {});
   }
   private next(worker: number): Job | undefined {
-    let index = this.queue.findIndex(
-      (j) => j.lane === undefined || j.lane % this.engines.length === worker,
-    );
+    // Jobs without a lane are follow-up checks the review is waiting on right
+    // now (a sacrifice's alternatives), so they go before queued positions.
+    let index = this.queue.findIndex((j) => j.lane === undefined);
+    if (index < 0)
+      index = this.queue.findIndex((j) => j.lane! % this.engines.length === worker);
     if (index < 0) {
       // Steal the last job of the busiest lane, keeping each lane contiguous.
       const counts = new Map<number, number>();

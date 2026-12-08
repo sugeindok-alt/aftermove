@@ -1,6 +1,6 @@
 import { EnginePool } from "../engine/pool";
 import { loadHistory, saveGame, type SavedGame } from "../game/history";
-import { reviewGame, type Review, type Progress } from "./review";
+import { reviewGame, REVIEW_BUDGET_MS, REVIEW_DEPTH, type Review, type Progress } from "./review";
 import { spendReview } from "../plan/plan";
 export type ReviewJob = {
   progress: Progress | null;
@@ -41,7 +41,7 @@ export function queueGameReview(game: SavedGame): ReviewJob | undefined {
   notify();
   void reviewGame(
     game,
-    16,
+    REVIEW_DEPTH,
     engine,
     (p) => {
       job.progress = p;
@@ -52,6 +52,7 @@ export function queueGameReview(game: SavedGame): ReviewJob | undefined {
       job.partial = partial;
       notify();
     },
+    REVIEW_BUDGET_MS,
   )
     .then((review) => {
       if (controller.signal.aborted) return;

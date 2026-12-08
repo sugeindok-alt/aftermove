@@ -32,7 +32,7 @@ import { addVariation, createTree, pathTo, treePgn } from "../game/tree";
 import type { Tree } from "../game/tree";
 import { ReviewPanel } from "../components/ReviewPanel";
 import { EvalGraph } from "../components/EvalGraph";
-import { reviewGame, REVIEW_VERSION } from "../review/review";
+import { reviewGame, REVIEW_BUDGET_MS, REVIEW_DEPTH, REVIEW_VERSION } from "../review/review";
 import type { Review, ReviewedMove, Progress } from "../review/review";
 import { PlayerBar } from "../components/PlayerBar";
 import { loadHistory, saveGame } from "../game/history";
@@ -131,7 +131,7 @@ export function StudioPage({
       return r?.version === REVIEW_VERSION ? r : null;
     }),
     [progress, setProgress] = useState<Progress | null>(null),
-    [reviewDepth, setReviewDepth] = useState(16),
+    [reviewDepth, setReviewDepth] = useState(REVIEW_DEPTH),
     [retry, setRetry] = useState<ReviewedMove | null>(null),
     [retryMessage, setRetryMessage] = useState("");
   const reviewEngine = useRef<EnginePool>(),
@@ -233,6 +233,7 @@ export function StudioPage({
         (partial) => {
           if (!ctrl.signal.aborted) setReview(partial);
         },
+        REVIEW_BUDGET_MS,
       );
       if (ctrl.signal.aborted) return;
       setReview(result);

@@ -290,7 +290,7 @@ function ReviewPanelView({
             value={depth}
             onChange={(e) => setDepth(+e.target.value)}
           >
-            {[8, 10, 12, 14, 16, 18, 20].map((n) => (
+            {[12, 16, 18, 21].map((n) => (
               <option key={n}>{n}</option>
             ))}
           </select>
@@ -300,7 +300,9 @@ function ReviewPanelView({
           <ArrowRight size={16} />
         </button>
         <small>
-          Deeper analysis takes longer. Your game stays on this device.
+          Stockfish 19 searches each position up to the chosen depth and
+          finishes the whole game in about 10 seconds. Your game stays on this
+          device.
         </small>
       </div>
     );
@@ -480,7 +482,11 @@ function ReviewPanelView({
             </table>
           </div>
           <div className="review-meta">
-            <span>Depth {review.depth}</span>
+            <span>
+              {review.reached && review.reached < review.depth
+                ? `Stockfish 19 · depth ${review.reached} (up to ${review.depth})`
+                : `Stockfish 19 · depth ${review.depth}`}
+            </span>
             <button title="Analyze this game again" onClick={onRun}>
               Review again
             </button>
