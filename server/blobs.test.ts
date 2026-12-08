@@ -38,6 +38,25 @@ describe("Postgres storage", () => {
     expect(serverCodes.read()[made]?.days).toBe(30);
   });
 
+  it("keeps trying while a sleeping database wakes up", async () => {
+    const Real = fakePostgres();
+    let calls = 0;
+    class Waking extends Real {
+      query(...args: unknown[]) {
+        if (calls++ < 2) return Promise.reject(new Error("endpoint is waking up")) as never;
+        return (super.query as (...a: unknown[]) => never)(...args);
+      }
+    }
+    const blobs = await PgBlobs.open("postgres://test", Waking as unknown as typeof pg.Pool, 5, 1);
+    blobs.set("a", "1");
+    expect(blobs.get("a")).toBe("1");
+    await expect(
+      PgBlobs.open("postgres://test", class extends Real {
+        query() { return Promise.reject(new Error("down")) as never; }
+      } as unknown as typeof pg.Pool, 2, 1),
+    ).rejects.toThrow("down");
+  });
+
   it("refuses unsafe names", async () => {
     const blobs = await PgBlobs.open("postgres://test", fakePostgres());
     expect(() => blobs.set("../etc/passwd", "x")).toThrow();

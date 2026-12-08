@@ -71,7 +71,23 @@ export class PgBlobs implements Blobs {
   private writing: Promise<void> = Promise.resolve();
   private constructor(private pool: pg.Pool) {}
 
-  static async open(url: string, Pool: typeof pg.Pool = pg.Pool): Promise<PgBlobs> {
+  /**
+   * A free Neon database sleeps when idle and can take a while to wake up, so
+   * the first tries may fail. Keep trying for a couple of minutes.
+   */
+  static async open(url: string, Pool: typeof pg.Pool = pg.Pool, tries = 6, waitMs = 5000): Promise<PgBlobs> {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await PgBlobs.openOnce(url, Pool);
+      } catch (e) {
+        if (attempt >= tries) throw e;
+        console.log(`[db] connect failed (${(e as Error).message}), retrying ${attempt}/${tries - 1}...`);
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+    }
+  }
+
+  private static async openOnce(url: string, Pool: typeof pg.Pool): Promise<PgBlobs> {
     try {
       return await PgBlobs.openWith(url, Pool);
     } catch (e) {
@@ -87,7 +103,7 @@ export class PgBlobs implements Blobs {
   }
 
   private static async openWith(url: string, Pool: typeof pg.Pool) {
-    const pool = new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 });
+    const pool = new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 30000, connectionTimeoutMillis: 20000 });
     // A dropped idle connection must not crash the server.
     pool.on("error", (e) => console.error("[db] idle connection error:", e.message));
     try {
